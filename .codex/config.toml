@@ -1,0 +1,4 @@
+[mcp_servers.laravel-boost]
+command = "wsl.exe"
+args = ["/usr/bin/php8.4", "/home/alibayat73/projects/barium-financial-core/artisan", "boost:mcp"]
+cwd = "/home/alibayat73/projects/barium-financial-core"
