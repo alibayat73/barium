@@ -1,59 +1,245 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Barium Financial Core
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+## سوالات احتمالی
 
-## About Laravel
+### 1) آیا در انجام این تسک از هوش مصنوعی هم استفاده کردی؟
+**Answer:** بله قطعاً. نه به این صورت که کل کار با هوش مصنوعی باشه؛ من می تونم در صورت نیاز از خط به خط پروژه دفاع کنم.
+اما برای نوشتن تست ها، مرور کد، تولید فایل های پستمن،خوشگل کردن یک سری فایل ها از هوش مصنوعی استفاده کردم.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+### 2) از این بهتر هم میشد انجام بشه؟
+**Answer:** بله حتماً میشد. اما با توجه به این که وقت فقط یک هفته بود و این صرفاً یک تسکه و هدف نشون دادن توانایی های خودم بود، به جزییات ریز نپرداختم و سعی کردم تا جای ممکن اصل کار رو در اولویت قرار بدم.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## How to Set Up
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### 1) Prerequisites
+- PHP 8.4+
+- Composer
+- MySQL (or your configured DB)
 
-## Learning Laravel
+### 2) Install dependencies
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+```bash
+composer update
+```
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### 3) Configure environment
 
-## Laravel Sponsors
+```bash
+cp .env.example .env
+php artisan key:generate
+```
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+Set database credentials in `.env`, then run:
 
-### Premium Partners
+```bash
+php artisan migrate --seed
+```
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+### 4) Run the API
 
-## Contributing
+```bash
+php artisan serve
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Authentication (Sanctum)
 
-## Code of Conduct
+Login endpoint:
+- `POST /api/login`
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Request body:
 
-## Security Vulnerabilities
+```json
+{
+  "email": "sender@barium.test",
+  "password": "123456789"
+}
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Response:
 
-## License
+```json
+{
+  "token": "<plain-text-token>"
+}
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Use token for protected routes:
+
+```http
+Authorization: Bearer <plain-text-token>
+```
+
+A Laravel 12 API that implements a simple financial core for load settlement between three parties:
+- Sender (pays the load amount)
+- Driver (receives payout)
+- Platform (mediates and keeps platform fee)
+
+This project focuses on the financial domain only: load funding, settlement, wallet balance, transaction history, authentication, and route-level role access.
+
+## Business Rules
+
+- Each load has two statuses:
+  - `pending`
+  - `shipped`
+- Settlement split after successful completion:
+  - Driver: `90%`
+  - Platform: `4%`
+  - Tax: `6%`
+- Financial changes are tracked as transactions.
+
+## Architecture at a Glance
+
+Core pieces:
+- `LoadService` for load creation and completion orchestration
+- `FundRequestedLoad` listener for funding entries on load creation
+- `SettleLoadFunding` listener for settlement entries on load completion
+- `BalanceService` for computing user balances from ledger transactions
+- Sanctum token authentication
+- Role-based middleware on routes
+
+## API Endpoints
+
+### Public
+- `POST /api/login`
+
+### Protected (`auth:sanctum`)
+- `POST /api/loads`
+- `GET /api/loads/{load}`
+- `POST /api/loads/{load}/complete`
+- `GET /api/loads/{load}/transactions`
+- `GET /api/wallet`
+
+## Role-Based Access Matrix
+
+| Endpoint                             | Allowed Roles                                      |
+|--------------------------------------|----------------------------------------------------|
+| `POST /api/loads`                    | `sender`                                           |
+| `GET /api/loads/{load}`              | `sender`, `driver`, `platform`                     |
+| `POST /api/loads/{load}/complete`    | `driver`                                           |
+| `GET /api/loads/{load}/transactions` | load sender or load driver (request authorization) |
+| `GET /api/wallet`                    | any authenticated user                             |
+
+## ASCII Flow Diagrams
+
+### 1) Request and Settlement Lifecycle
+
+```text
+Sender
+  |
+  | POST /api/loads
+  v
+Load (pending)
+  |
+  | event: LoadRequested
+  v
+FundRequestedLoad listener
+  |
+  +--> create funding transactions
+
+Driver
+  |
+  | POST /api/loads/{id}/complete
+  v
+Load (shipped)
+  |
+  | event: LoadShipped
+  v
+SettleLoadFunding listener
+  |
+  +--> create settlement transactions
+```
+
+### 2) Funding Flow (at Load Creation)
+
+```text
++----------------+                     +----------------+
+| Sender Wallet  | -- debit total -->  | Platform Wallet|
++----------------+ <-- credit total -- +----------------+
+```
+
+### 3) Settlement Flow (at Completion)
+
+```text
+                  +----------------+
+                  | Platform Wallet |
+                  +----------------+
+                    |      |      \
+                    |      |       \
+                 90%|    6%|      keeps 4%
+                    v      v
+              +---------+  +-----+
+              | Driver  |  | Tax |
+              +---------+  +-----+
+```
+
+## Example API Usage
+
+### 1) Login
+
+```bash
+curl -X POST http://127.0.0.1:8000/api/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"sender@barium.test","password":"123456789"}'
+```
+
+### 2) Create Load (Sender)
+
+```bash
+curl -X POST http://127.0.0.1:8000/api/loads \
+  -H "Authorization: Bearer <TOKEN>" \
+  -H "Content-Type: application/json" \
+  -d '{"driver_id":2,"total_amount":100000}'
+```
+
+### 3) Complete Load (Driver)
+
+```bash
+curl -X POST http://127.0.0.1:8000/api/loads/1/complete \
+  -H "Authorization: Bearer <TOKEN>"
+```
+
+### 4) Wallet
+
+```bash
+curl http://127.0.0.1:8000/api/wallet \
+  -H "Authorization: Bearer <TOKEN>"
+```
+
+### 5) Load Transactions (with filters)
+
+```bash
+curl "http://127.0.0.1:8000/api/loads/1/transactions?type=driver_payout&direction=credit" \
+  -H "Authorization: Bearer <TOKEN>"
+```
+
+## Seeded Accounts
+
+Created by `UserSeeder`:
+- `sender@barium.test` / `123456789`
+- `driver@barium.test` / `123456789`
+- `platform@barium.test` / `123456789`
+- `tax@barium.test` / `123456789`
+
+Initial funding by `SenderInitialFundingSeeder`:
+- Sender receives `10,000,000` as initial credit transaction.
+
+## Testing
+
+Run all tests:
+
+```bash
+php artisan test --compact
+```
+
+The suite covers:
+- login/authentication
+- role-based access restrictions
+- load lifecycle (create + complete)
+- transaction listing and filters
+- wallet balance behavior
+
+## Notes
+
+- Sender is derived from the authenticated user when creating a load.
+- `GET /api/loads/{load}/transactions` returns only transactions belonging to the authenticated user for that load.
+- Settlement amounts are calculated from `total_amount` using the fixed split percentages.
