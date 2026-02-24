@@ -9,16 +9,13 @@ use Illuminate\Support\Facades\Hash;
 
 class UserSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
         User::query()->updateOrCreate(
             ['email' => 'sender@barium.test'],
             [
                 'name' => 'Sample Sender',
-                'password' => Hash::make('password'),
+                'password' => Hash::make('123456789'),
                 'role' => UserRole::Sender,
             ],
         );
@@ -27,7 +24,7 @@ class UserSeeder extends Seeder
             ['email' => 'driver@barium.test'],
             [
                 'name' => 'Sample Driver',
-                'password' => Hash::make('password'),
+                'password' => Hash::make('123456789'),
                 'role' => UserRole::Driver,
             ],
         );
