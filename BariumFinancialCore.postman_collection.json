@@ -1,0 +1,388 @@
+{
+  "info": {
+    "_postman_id": "f8b244c2-36ed-47f3-a0ac-7cea49627dbc",
+    "name": "Barium Financial Core",
+    "description": "Financial core APIs for load payment capture and settlement.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "29120589",
+    "_collection_link": "https://go.postman.co/collection/29120589-f8b244c2-36ed-47f3-a0ac-7cea49627dbc?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Load",
+      "item": [
+        {
+          "name": "Create Load",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('status is 201', function () { pm.response.to.have.status(201); });",
+                  "var json = pm.response.json();",
+                  "pm.environment.set('load_id', json.data.id);"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"driver_id\": {{driver_id}},\n  \"total_amount\": 10000\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/loads",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "loads"
+              ]
+            },
+            "description": "## Purpose\nCreates a new **Load** for a sender and assigns it to a driver.\n\n**Method:** `POST`  \n**URL:** `{{base_url}}/api/loads`\n\n---\n\n## Required variables\nThese variables must be defined (e.g., in the active environment **Joule Production**):\n\n- `base_url` — Base URL for the API (e.g., `https://api.your-domain.com`)\n- `sender_id` — Numeric sender identifier\n- `driver_id` — Numeric driver identifier\n\n---\n\n## Headers\n| Key | Value |\n|---|---|\n| `Content-Type` | `application/json` |\n\n---\n\n## Request body (JSON)\n| Field | Type | Required | Description |\n|---|---:|:---:|---|\n| `sender_id` | number | yes | Sender ID (uses `{{sender_id}}`) |\n| `driver_id` | number | yes | Driver ID (uses `{{driver_id}}`) |\n| `total_amount` | number | yes | Total amount for the load (example: `10000`) |\n\nExample:\n```json\n{\n  \"sender_id\": {{sender_id}},\n  \"driver_id\": {{driver_id}},\n  \"total_amount\": 10000\n}\n```\n\n---\n\n## Success response (201 Created)\nExample response body:\n```json\n{\n  \"data\": {\n    \"id\": 1,\n    \"sender_id\": 1,\n    \"driver_id\": 2,\n    \"total_amount\": 10000,\n    \"status\": \"pending\",\n    \"completed_at\": null,\n    \"settlement\": {\n      \"driver_amount\": 9000,\n      \"platform_fee_amount\": 400,\n      \"tax_amount\": 600\n    }\n  },\n  \"meta\": {\n    \"sender_balance\": 9990000,\n    \"driver_balance\": 0\n  }\n}\n```\n\n---\n\n## Tests / side effects\nThis request includes a test script that:\n\n- Asserts the response status is **201**\n- Parses the JSON response and saves the created load ID to the environment variable `load_id`:\n  - `pm.environment.set('load_id', json.data.id);`\n\nThis enables subsequent requests to reference `{{load_id}}`."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Load",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/loads/{{load_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "loads",
+                "{{load_id}}"
+              ]
+            },
+            "description": "## Purpose\nRetrieve a single **Load** by its ID.\n\n## Request\n- **Method:** `GET`\n- **URL:** `{{base_url}}/api/loads/{{load_id}}`\n\n## Authentication\nAuthentication is not explicitly configured on this request.\n- If the collection/folder is configured to **inherit auth**, this request will use it.\n- Otherwise, provide auth via your active environment/collection (for example, a Bearer token variable).\n\n## Path variables\n| Variable | Required | Description |\n|---|---:|---|\n| `load_id` | Yes | The numeric identifier of the load to retrieve. |\n\n## Example 200 response (shape)\nBased on the most recently shown `200 OK` response:\n\n```json\n{\n  \"data\": {\n    \"id\": 1,\n    \"sender\": {\n      \"id\": 1,\n      \"name\": \"Sample Sender\",\n      \"email\": \"sender@barium.test\",\n      \"email_verified_at\": null,\n      \"role\": \"sender\",\n      \"created_at\": \"2026-02-22T08:26:32.000000Z\",\n      \"updated_at\": \"2026-02-22T08:26:32.000000Z\"\n    },\n    \"driver\": {\n      \"id\": 2,\n      \"name\": \"Sample Driver\",\n      \"email\": \"driver@barium.test\",\n      \"email_verified_at\": null,\n      \"role\": \"driver\",\n      \"created_at\": \"2026-02-22T08:26:32.000000Z\",\n      \"updated_at\": \"2026-02-22T08:26:32.000000Z\"\n    },\n    \"total_amount\": 10000,\n    \"status\": \"pending\",\n    \"completed_at\": null,\n    \"settlement\": {\n      \"driver_amount\": 9000,\n      \"platform_fee_amount\": 400,\n      \"tax_amount\": 600\n    }\n  }\n}\n```\n\n## Notes / possible errors\nCommon error scenarios for this endpoint typically include:\n- **401 Unauthorized / 403 Forbidden** — missing/invalid credentials or insufficient permissions.\n- **404 Not Found** — `load_id` does not exist or is not accessible.\n- **422 Unprocessable Entity** — `load_id` is invalid (wrong type/format).\n- **5xx Server Error** — unexpected backend failure.\n"
+          },
+          "response": []
+        },
+        {
+          "name": "Complete Load",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
+                  "var json = pm.response.json();",
+                  "pm.test('settlement sum matches total', function () {",
+                  "  var s = json.data.settlement;",
+                  "  pm.expect(s.driver_amount + s.platform_fee_amount + s.tax_amount).to.eql(json.data.total_amount);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/loads/{{load_id}}/complete",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "loads",
+                "{{load_id}}",
+                "complete"
+              ]
+            },
+            "description": "## Complete Load\n\nCompletes (finalizes) a load identified by `load_id`. This endpoint is typically used at the end of a delivery/shipment workflow to mark the load as completed and trigger settlement calculations.\n\n---\n\n## Required variables\n\nThis request uses the following variables:\n\n- `{{base_url}}` — API host/base URL (e.g., `https://api.example.com`)\n    \n- `{{load_id}}` — The load identifier to complete\n    \n\nRequest URL:\n\n```\nPOST {{base_url}}/api/loads/{{load_id}}/complete\n\n ```\n\n---\n\n## Authentication\n\nAuth is not explicitly documented in this request. Most production deployments require an access token.\n\nAssumptions (adjust to your API’s actual requirement):\n\n- Use **Bearer Token** authentication, e.g.\n    \n    ```\n      Authorization: Bearer {{access_token}}\n    \n     ```\n    \n- Or inherit auth from the parent folder/collection.\n    \n\n---\n\n## Request details\n\n- **Method:** `POST`\n    \n- **Path params:**\n    \n    - `load_id` (from `{{load_id}}`)\n        \n- **Body:** _none_\n    \n- **Query params:** _none_\n    \n\n---\n\n## Expected responses\n\n### 200 OK\n\nIndicates the load was completed successfully. The response is expected to include:\n\n- `data.total_amount` (number)\n    \n- `data.settlement` object with numeric fields:\n    \n    - `driver_amount`\n        \n    - `platform_fee_amount`\n        \n    - `tax_amount`\n        \n\nThe existing tests validate that:\n\n```\ndata.settlement.driver_amount\n+ data.settlement.platform_fee_amount\n+ data.settlement.tax_amount\n== data.total_amount\n\n ```\n\n### Common error responses\n\n(Exact codes/messages depend on implementation)\n\n- **400 Bad Request** — invalid `load_id`, load not in a completable state, validation error\n    \n- **401 Unauthorized** — missing/invalid credentials\n    \n- **403 Forbidden** — authenticated but not allowed to complete this load\n    \n- **404 Not Found** — load does not exist\n    \n- **409 Conflict** — load already completed or state conflict\n    \n- **500 Internal Server Error** — unexpected server error\n    \n\n---\n\n## Example response schema (shape)\n\n``` json\n{\n  \"data\": {\n    \"total_amount\": 0,\n    \"settlement\": {\n      \"driver_amount\": 0,\n      \"platform_fee_amount\": 0,\n      \"tax_amount\": 0\n    }\n  }\n}\n\n ```"
+          },
+          "response": []
+        }
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{access_token}}",
+            "type": "string"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              ""
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Wallet",
+      "item": [
+        {
+          "name": "Get Wallet",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/wallet",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "wallet"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{access_token}}",
+            "type": "string"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              ""
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List Transactions by Load",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/loads/{{load_id}}/transactions",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "loads",
+            "{{load_id}}",
+            "transactions"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Login",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "email",
+              "value": "{{sender_email}}",
+              "description": "{{sender_email}} OR {{driver_email}} OR {{platform_email}} OR {{tax_email}}",
+              "type": "text",
+              "uuid": "c92b5e10-a14c-4256-aaee-3458478f1fb0"
+            },
+            {
+              "key": "password",
+              "value": "123456789",
+              "type": "text",
+              "uuid": "6ddf13f6-bf8d-4975-8501-75f114e9c612"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/api/login",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "sender_id",
+      "value": "1"
+    },
+    {
+      "key": "driver_id",
+      "value": "2"
+    },
+    {
+      "key": "platform_id",
+      "value": "3"
+    },
+    {
+      "key": "tax_id",
+      "value": "4"
+    },
+    {
+      "key": "load_id",
+      "value": ""
+    },
+    {
+      "key": "sender_email",
+      "value": ""
+    },
+    {
+      "key": "driver_email",
+      "value": ""
+    },
+    {
+      "key": "access_token",
+      "value": ""
+    },
+    {
+      "key": "tax_email",
+      "value": "",
+      "type": "default"
+    }
+  ]
+}
