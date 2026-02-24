@@ -7,6 +7,12 @@ use App\Models\Transaction;
 
 class BalanceService
 {
+    public function getBalance(int $userId): int
+    {
+        $balances = $this->getBalances([$userId]);
+        return $balances[$userId] ?? 0;
+    }
+
     /**
      * Get balances for the users provided.
      *

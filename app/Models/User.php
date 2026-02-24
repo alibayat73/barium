@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use App\Enums\UserRole;
+use App\Services\Financial\BalanceService;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -47,6 +49,14 @@ class User extends Authenticatable
             'password' => 'hashed',
             'role' => UserRole::class,
         ];
+    }
+
+    protected function balance(): Attribute
+    {
+        $balanceService = new BalanceService;
+        return Attribute::make(
+            get: fn () => $balanceService->getBalance($this->id),
+        );
     }
 
     public function sentLoads(): HasMany

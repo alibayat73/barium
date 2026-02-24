@@ -33,7 +33,7 @@ class UserSeeder extends Seeder
             ['email' => 'platform@barium.test'],
             [
                 'name' => 'Platform System',
-                'password' => Hash::make('password'),
+                'password' => Hash::make('123456789'),
                 'role' => UserRole::Platform,
             ],
         );
@@ -42,7 +42,7 @@ class UserSeeder extends Seeder
             ['email' => 'tax@barium.test'],
             [
                 'name' => 'Tax System',
-                'password' => Hash::make('password'),
+                'password' => Hash::make('123456789'),
                 'role' => UserRole::Tax,
             ],
         );
